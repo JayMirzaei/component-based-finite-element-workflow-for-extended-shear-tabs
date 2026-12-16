@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extended shear tabs: CBFEM results explorer</title>
+<style>
+  :root { --ink:#0b0b0b; --ink2:#52514e; --grid:#e4e3df; --bg:#fbfbf9; --card:#fff; --accent:#2a78d6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:18px 24px 8px; }
+  header h1 { margin:0 0 4px; font-size:20px; }
+  header p { margin:0; color:var(--ink2); max-width:1000px; }
+  main { display:grid; grid-template-columns: 340px 1fr; gap:16px; padding:12px 24px 24px; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--grid); border-radius:8px; padding:14px; }
+  label.sel { display:block; font-weight:600; margin-bottom:6px; }
+  select { width:100%; padding:6px; font-size:14px; }
+  .runs { margin-top:12px; max-height:52vh; overflow:auto; }
+  .run { display:flex; gap:8px; align-items:flex-start; padding:4px 0; border-bottom:1px solid #f0efeb; }
+  .run input { margin-top:3px; }
+  .run .sw { width:14px; height:4px; margin-top:8px; flex:none; border-radius:2px; }
+  .run .nm { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; }
+  .run .ld { color:var(--ink2); font-size:12px; }
+  .tag { font-size:11px; background:#eef4fc; color:#1d5aa6; border-radius:3px; padding:0 4px; margin-left:4px; }
+  .charts { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+  @media (max-width: 1300px) { .charts { grid-template-columns: 1fr; } }
+  svg text { font-size:12px; fill:var(--ink2); }
+  .info { color:var(--ink2); margin:6px 0 0; font-size:13px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:right; padding:4px 6px; border-bottom:1px solid var(--grid); white-space:nowrap; }
+  th:first-child, td:first-child, td.l, th.l { text-align:left; }
+  td.l { white-space:normal; }
+  tr.click { cursor:pointer; } tr.click:hover { background:#f4f3ef; }
+  h2 { font-size:15px; margin:0 0 8px; }
+  .muted { color:var(--ink2); }
+  .btns { margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; }
+  button { font-size:12px; padding:3px 8px; border:1px solid var(--grid); background:#fff; border-radius:4px; cursor:pointer; }
+  .tip { position:fixed; pointer-events:none; background:#fff; border:1px solid var(--grid); padding:4px 6px; font-size:12px; border-radius:4px; display:none; }
+  footer { padding:0 24px 24px; color:var(--ink2); font-size:12px; max-width:1100px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Extended beam-to-girder shear tabs: component-based FE results explorer</h1>
+  <p>Every stored CalculiX run of the open-source CBFEM workflow (plates and members as solids, bolts and welds as
+  nonlinear springs). Pick a test specimen or a parametric connection, then the runs (loadings and model options)
+  to compare. R<sub>f</sub> is the factored shear resistance checked to CSA S16 and AISC 360; R<sub>FE</sub> is the
+  FE resistance (bolt or weld group fracture, else the largest shear reached, shown as &ge;);
+  V<sub>5mm</sub> is the shear at 5 mm out-of-plane deflection of the girder web under the tab.</p>
+</header>
+<main>
+  <section class="card">
+    <label class="sel" for="group">Connection or test specimen</label>
+    <select id="group"></select>
+    <div id="ginfo" class="info"></div>
+    <div class="btns"><button id="all">all runs</button><button id="none">none</button><button id="norm">V / R<sub>f</sub></button></div>
+    <div id="runs" class="runs"></div>
+  </section>
+  <section>
+    <div class="charts">
+      <div class="card"><h2>Shear vs connection rotation</h2><svg id="c1" viewBox="0 0 560 380" width="100%"></svg></div>
+      <div class="card"><h2>Shear vs girder web out-of-plane deflection (tab bottom)</h2><svg id="c2" viewBox="0 0 560 380" width="100%"></svg></div>
+    </div>
+    <div class="card" style="margin-top:16px; overflow:auto"><h2>Selected runs</h2><div id="tbl"></div></div>
+    <div class="card" style="margin-top:16px; overflow:auto"><h2>Parametric study overview (click a row)</h2><div id="overview"></div></div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<div id="tip" class="tip"></div>
+<script src="explorer_data.js"></script>
+<script>
+"use strict";
+const D = window.EXPLORER_DATA;
+const COLORS = ["#2a78d6","#eb6834","#1baf7a","#eda100","#8a5cd1","#d14d8a","#00a3b4","#7a8b2a","#b5651d","#4f6d7a"];
+const PATHS = {xw:"rig, fixed girder ends", b15:"building, L = 15d", b20:"building, L = 20d", b25:"building, L = 25d"};
+const $ = id => document.getElementById(id);
+const byId = Object.fromEntries(D.groups.map(g => [g.id, g]));
+let cur = null, chosen = new Set(), norm = false;
+
+const fmt = (v, p=0) => (v === null || v === undefined || Number.isNaN(v)) ? "–" : v.toFixed(p);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function fillSelect() {
+  const sel = $("group");
+  const add = (label, list) => {
+    const og = document.createElement("optgroup"); og.label = label;
+    list.forEach(g => { const o = document.createElement("option"); o.value = g.id; o.textContent = g.name; og.appendChild(o); });
+    sel.appendChild(og);
+  };
+  add("Validation: McGill full-scale tests", D.groups.filter(g => g.kind === "test"));
+  add("Parametric study (checked to CSA S16 / AISC 360)", D.groups.filter(g => g.kind === "parametric")
+      .sort((a, b) => a.id.localeCompare(b.id)));
+  sel.onchange = () => select(sel.value);
+}
+
+function defaults(g) {
+  let ids = g.runs.filter(r => r.paper).map(r => r.id);
+  if (!ids.length) ids = g.runs.filter(r => PATHS[r.id.split("_").pop()] && !r.id.endsWith("_tr5")).map(r => r.id);
+  if (!ids.length) ids = g.runs.slice(-3).map(r => r.id);
+  return ids;
+}
+
+function select(id, runs) {
+  cur = byId[id] || D.groups[0];
+  $("group").value = cur.id;
+  chosen = new Set(runs || defaults(cur));
+  if (history.replaceState) history.replaceState(null, "", "#" + cur.id);
+  let info = "";
+  if (cur.kind === "parametric") {
+    info = `R<sub>f</sub> = ${fmt(cur.R_f)} kN (governing check: ${esc(cur.governing)}); girder web t<sub>w</sub> = ${cur.girder_tw} mm.`;
+  } else {
+    info = `Source: ${esc(cur.source)}.` + cur.tests.map(t => `<br>Test curve <b>${esc(t.id)}</b> (digitized): ${esc(t.source)}`).join("");
+    if (cur.events.length) info += `<br>Test events: ` + cur.events.map(e => `${esc(e[2])} (${e[1]} kN, ${(1000*e[0]).toFixed(1)} mrad)`).join("; ");
+  }
+  $("ginfo").innerHTML = info;
+  $("norm").style.display = cur.kind === "parametric" ? "" : "none";
+  if (cur.kind !== "parametric") norm = false;
+  renderRuns(); draw();
+}
+
+function color(r) { return COLORS[cur.runs.indexOf(r) % COLORS.length]; }
+
+function renderRuns() {
+  $("runs").innerHTML = cur.runs.map(r => `
+    <label class="run"><input type="checkbox" data-id="${esc(r.id)}" ${chosen.has(r.id) ? "checked" : ""}>
+      <span class="sw" style="background:${color(r)}"></span>
+      <span><span class="nm">${esc(r.id)}</span>${r.paper ? '<span class="tag">paper</span>' : ""}<br>
+      <span class="ld">${esc(r.loading)}</span></span></label>`).join("") || '<p class="muted">No FE runs stored.</p>';
+  $("runs").querySelectorAll("input").forEach(cb => cb.onchange = () => {
+    cb.checked ? chosen.add(cb.dataset.id) : chosen.delete(cb.dataset.id); draw();
+  });
+}
+
+function nice(max) {
+  if (!(max > 0)) return [1, 0.2];
+  const raw = max / 5, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw);
+  return [Math.ceil(max / step) * step, step];
+}
+
+function chart(svg, series, xlabel, ylabel, refY) {
+  const W = 560, H = 380, L = 58, R = 14, T = 12, B = 46;
+  let xm = 0, ym = 0;
+  series.forEach(s => s.pts.forEach(([x, y]) => { if (x > xm) xm = x; if (y > ym) ym = y; }));
+  if (refY) ym = Math.max(ym, refY * 1.05);
+  const [X, xs] = nice(xm * 1.02), [Y, ys] = nice(ym * 1.05);
+  const sx = x => L + (W - L - R) * x / X, sy = y => H - B - (H - B - T) * y / Y;
+  let g = "";
+  for (let v = 0; v <= X + 1e-9; v += xs) g += `<line x1="${sx(v)}" x2="${sx(v)}" y1="${T}" y2="${H-B}" stroke="#e4e3df"/><text x="${sx(v)}" y="${H-B+16}" text-anchor="middle">${+v.toFixed(3)}</text>`;
+  for (let v = 0; v <= Y + 1e-9; v += ys) g += `<line x1="${L}" x2="${W-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="#e4e3df"/><text x="${L-6}" y="${sy(v)+4}" text-anchor="end">${+v.toFixed(3)}</text>`;
+  g += `<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="#52514e"/><line x1="${L}" x2="${L}" y1="${T}" y2="${H-B}" stroke="#52514e"/>`;
+  g += `<text x="${(L+W-R)/2}" y="${H-8}" text-anchor="middle">${xlabel}</text>`;
+  g += `<text transform="translate(14 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${ylabel}</text>`;
+  if (refY) g += `<line x1="${L}" x2="${W-R}" y1="${sy(refY)}" y2="${sy(refY)}" stroke="#52514e" stroke-dasharray="5 4"/><text x="${W-R-4}" y="${sy(refY)-5}" text-anchor="end">${norm ? "1.0" : "R_f"}</text>`;
+  series.forEach(s => {
+    if (s.points) {
+      s.pts.forEach(([x, y], i) => g += `<circle cx="${sx(x)}" cy="${sy(y)}" r="4.5" fill="#fff" stroke="${s.color}" stroke-width="1.5"><title>${esc(s.labels[i])}: ${y} kN</title></circle>`);
+      return;
+    }
+    if (s.pts.length < 2) return;
+    const d = s.pts.map(([x, y], i) => `${i ? "L" : "M"}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join("");
+    g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w || 1.8}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}><title>${esc(s.name)}</title></path>`;
+  });
+  svg.innerHTML = g;
+  svg.onmousemove = e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width, py = (e.clientY - r.top) * H / r.height;
+    let best = null, bd = 400;
+    series.forEach(s => s.pts.forEach(([x, y]) => { const d = (sx(x)-px)**2 + (sy(y)-py)**2; if (d < bd) { bd = d; best = [s, x, y]; } }));
+    const tip = $("tip");
+    if (!best) { tip.style.display = "none"; return; }
+    tip.style.display = "block"; tip.style.left = (e.clientX + 12) + "px"; tip.style.top = (e.clientY + 12) + "px";
+    tip.textContent = `${best[0].name}: x = ${+best[1].toPrecision(4)}, y = ${+best[2].toPrecision(4)}`;
+  };
+  svg.onmouseleave = () => $("tip").style.display = "none";
+}
+
+function draw() {
+  const runs = cur.runs.filter(r => chosen.has(r.id));
+  const k = (norm && cur.R_f) ? 1 / cur.R_f : 1, yl = norm ? "V / R_f" : "Shear V (kN)";
+  const s1 = [];
+  if (cur.kind === "test") {
+    cur.tests.forEach((t, i) => s1.push({name: "test " + t.id, color: "#0b0b0b", w: 2, dash: i ? "6 3" : "",
+      pts: t.curve.map(([x, y]) => [1000 * x, y])}));
+    if (cur.events.length) s1.push({name: "test events", color: "#52514e", points: true,
+      pts: cur.events.map(e => [1000 * e[0], e[1]]), labels: cur.events.map(e => e[2])});
+  }
+  runs.forEach(r => s1.push({name: r.id, color: color(r), pts: r.curve.filter(p => p[0] !== null && p[0] >= -0.002).map(([x, y]) => [1000 * Math.max(x, 0), y * k])}));
+  chart($("c1"), s1, "Connection rotation (mrad)", yl, cur.R_f ? cur.R_f * k : null);
+  const s2 = runs.filter(r => r.web.length).map(r => ({name: r.id, color: color(r), pts: r.web.map(([v, d]) => [d, v * k])}));
+  if (s2.length) chart($("c2"), s2, "Girder web deflection at the tab bottom (mm)", yl, cur.R_f ? cur.R_f * k : null);
+  else $("c2").innerHTML = `<text x="280" y="190" text-anchor="middle">${cur.kind === "test" && cur.support === "column" ? "column-flange support: no girder web" : "no girder web data for the selected runs"}</text>`;
+  table(runs);
+}
+
+function table(runs) {
+  const Rf = cur.R_f;
+  let h = `<table><tr><th class="l">run</th><th class="l">loading / model</th><th>R<sub>FE</sub> (kN)</th>${Rf ? "<th>R<sub>FE</sub>/R<sub>f</sub></th>" : ""}
+    <th>V<sub>3mm</sub></th><th>V<sub>5mm</sub> (kN)</th>${Rf ? "<th>V<sub>5mm</sub>/R<sub>f</sub></th>" : ""}<th>V<sub>10mm</sub></th><th class="l">R<sub>FE</sub> mode</th></tr>`;
+  runs.forEach(r => {
+    const w = r.web_V_at || {}, ge = r.lower ? "&ge; " : "";
+    h += `<tr><td style="color:${color(r)}"><b>${esc(r.id)}</b></td><td class="l">${esc(r.loading)}</td><td>${r.R_FE ? ge + fmt(r.R_FE) : "–"}</td>
+      ${Rf ? `<td>${r.R_FE ? ge + fmt(r.R_FE / Rf, 2) : "–"}</td>` : ""}<td>${fmt(w["3mm"])}</td><td>${fmt(w["5mm"])}</td>
+      ${Rf ? `<td>${w["5mm"] ? fmt(w["5mm"] / Rf, 2) : "–"}</td>` : ""}<td>${fmt(w["10mm"])}</td><td class="l">${esc(r.R_FE_mode || "")}</td></tr>`;
+  });
+  $("tbl").innerHTML = runs.length ? h + "</table>" : '<p class="muted">Select runs on the left.</p>';
+}
+
+function overview() {
+  const rows = [];
+  D.groups.filter(g => g.kind === "parametric").forEach(g => g.runs.forEach(r => {
+    const p = r.id.slice(g.id.length + 1);
+    if (!PATHS[p]) return;
+    const trim = g.runs.find(x => x.id === r.id + "_tr5");
+    const use = (r.complete === false && trim) ? trim : r;
+    rows.push({g, r: use, p, rows: +g.id.split("_")[3].replace("r", "")});
+  }));
+  rows.sort((a, b) => a.rows - b.rows || a.g.girder_tw - b.g.girder_tw || a.g.id.localeCompare(b.g.id) || a.p.localeCompare(b.p));
+  let h = `<table><tr><th class="l">connection</th><th>bolt rows</th><th>girder t<sub>w</sub> (mm)</th><th class="l">loading</th><th>R<sub>f</sub> (kN)</th>
+    <th>R<sub>FE</sub>/R<sub>f</sub></th><th>V<sub>5mm</sub>/R<sub>f</sub></th><th class="l">governing check</th></tr>`;
+  rows.forEach(({g, r, p, rows: n}) => {
+    const v5 = (r.web_V_at || {})["5mm"];
+    h += `<tr class="click" data-g="${esc(g.id)}" data-r="${esc(r.id)}"><td>${esc(g.name)}</td><td>${n}</td><td>${g.girder_tw}</td><td class="l">${PATHS[p]}${r.id.endsWith("_tr5") ? " (weld end trim)" : ""}</td>
+      <td>${fmt(g.R_f)}</td><td>${r.R_FE ? (r.lower ? "&ge; " : "") + fmt(r.R_FE / g.R_f, 2) : "–"}</td><td>${v5 ? fmt(v5 / g.R_f, 2) : "–"}</td><td class="l">${esc(g.governing)}</td></tr>`;
+  });
+  $("overview").innerHTML = h + "</table>";
+  $("overview").querySelectorAll("tr.click").forEach(tr => tr.onclick = () => {
+    select(tr.dataset.g, [tr.dataset.r]); window.scrollTo({top: 0, behavior: "smooth"});
+  });
+}
+
+$("all").onclick = () => { cur.runs.forEach(r => chosen.add(r.id)); renderRuns(); draw(); };
+$("none").onclick = () => { chosen.clear(); renderRuns(); draw(); };
+$("norm").onclick = () => { norm = !norm; draw(); };
+$("foot").innerHTML = "Test curves digitized from: " + [...new Set(D.groups.flatMap(g => g.tests.map(t => t.source)))].map(esc).join(" &nbsp;|&nbsp; ") +
+  ". Curves are thinned to at most 250 points per run; the full results are in models/&lt;run&gt;/ of the repository.";
+fillSelect(); overview();
+select(decodeURIComponent(location.hash.slice(1)) || "hertz_c1");
+</script>
+</body>
+</html>

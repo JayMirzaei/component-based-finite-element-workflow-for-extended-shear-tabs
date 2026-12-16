@@ -1,0 +1,37 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# CalculiX decks and run outputs (decks are regenerated; only params.json, *_summary.json and *_vtheta.csv are kept)
+models/**/*.inp
+models/**/*.frd
+models/**/*.frd.gz
+models/**/*.dat
+models/**/*.sta
+models/**/*.cvg
+models/**/*.12d
+models/**/*.log
+models/**/*.time
+models/**/*.nam
+models/**/*.out
+models/**/gen.txt
+models/**/post.txt
+spooles.out
+
+# run queue
+models/queue.txt*
+
+# regenerated figures
+results/figures/
+
+# thesis PDFs (not redistributable) and digitization check images
+reference/
+results/digitize_*.png
+
+# editor and OS files
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

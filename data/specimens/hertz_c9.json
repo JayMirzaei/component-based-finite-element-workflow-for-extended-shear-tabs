@@ -1,0 +1,79 @@
+{
+ "name": "Hertz (2014) configuration 9: W310x60 to W760x257, partial-height unstiffened extended tab, 2x3 3/4in A325",
+ "source": "Hertz 2014 McGill MEng, Fig. A-9, Table 3.1, App. D (config 9); Goldstein Apt 2015 specimen 9J (retrofitted, not modelled)",
+ "girder": {
+  "section": "W760x257",
+  "d": 773.0,
+  "bf": 381.0,
+  "tf": 27.1,
+  "tw": 16.6
+ },
+ "beam": {
+  "section": "W310x60",
+  "d": 303.0,
+  "bf": 203.0,
+  "tf": 13.1,
+  "tw": 7.5
+ },
+ "tp": 9.525,
+ "n_cols": 2,
+ "n_rows": 3,
+ "x_col1": 233.0,
+ "sh": 76.2,
+ "he": 38.1,
+ "z_b1": 76.30000000000001,
+ "sv": 76.2,
+ "ve": 38.1,
+ "gap": 12.7,
+ "beam_offset": 0.0,
+ "d": 19.05,
+ "hole": 20.6375,
+ "head_d": 31.75,
+ "mat": {
+  "tab": [
+   457.0,
+   525.0
+  ],
+  "beam": [
+   414.0,
+   511.0
+  ],
+  "girder": [
+   390.0,
+   515.0
+  ],
+  "bolt": [
+   660.0,
+   830.0
+  ]
+ },
+ "notes": [
+  "tab PL3/8 x 9-7/16 x 13-11/16: top edge 1-15/16 in, bottom 1.5 in; a = 9.5 in from the girder web centreline",
+  "girder W30x173 mill 390/515 MPa (not coupon tested)",
+  "bolts snug tight, 13/16 in holes, threads intercepted",
+  "tab welded (1/4 in. fillet) to the girder web AND the underside of the top flange (Hertz Fig. B-2 section B-B); tab top flush with the flange underside"
+ ],
+ "bolts": "snug tight, one washer, 13/16 in holes (Hertz App. D)",
+ "test": {
+  "events": [
+   [
+    0.014,
+    183,
+    "girder flange yielding closest to tab"
+   ],
+   [
+    0.024,
+    285,
+    "tension actuator stroke reached"
+   ],
+   [
+    0.012,
+    433,
+    "test end (rotation decreasing, T held)"
+   ]
+  ],
+  "note": "actuator ratio constant after 0.0135 rad; after 0.024 rad the tension actuator was held and the compression actuator continued"
+ },
+ "ve_top": 49.2,
+ "weld_sides": 2
+}

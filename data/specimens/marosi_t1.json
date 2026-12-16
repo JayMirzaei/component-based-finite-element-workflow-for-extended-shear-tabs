@@ -1,0 +1,65 @@
+{
+ "support": "column",
+ "column": "stub column braced to the strong floor, elastic in the test: modelled rigid",
+ "beam": {
+  "section": "W310x60",
+  "d": 303.0,
+  "bf": 203.0,
+  "tf": 13.1,
+  "tw": 7.5
+ },
+ "sh": 76.0,
+ "he": 38.0,
+ "z_b1": 75.5,
+ "sv": 76.0,
+ "ve": 38.0,
+ "gap": 0.0,
+ "beam_offset": 0.0,
+ "d": 19.05,
+ "hole": 20.6375,
+ "head_d": 31.75,
+ "threads_in_shear": false,
+ "weld_sides": 1,
+ "weld": {
+  "D": 6.0,
+  "Xu": 482.0
+ },
+ "bolts": "3/4 in A325, threads excluded from the shear plane, 13/16 in holes (standard)",
+ "x_col1": 51.0,
+ "x_beam_end": 13.0,
+ "tp": 6.0,
+ "n_cols": 1,
+ "n_rows": 3,
+ "mat": {
+  "tab": [
+   406.0,
+   472.0
+  ],
+  "beam": [
+   380.0,
+   485.0
+  ],
+  "bolt": [
+   660.0,
+   830.0
+  ]
+ },
+ "name": "Marosi (2011) Test 1: W310x60 to column flange, conventional tab, 1x3 3/4in A325, PL6",
+ "source": "Marosi 2011 McGill MEng, Table 3-1, Fig. A-1 (p. 100), App. D (p. 155), Tables 4-7, 4-8",
+ "test": {
+  "events": [
+   [
+    0.061,
+    363,
+    "maximum shear (Table 4-5); test stopped at the end actuator travel"
+   ]
+  ],
+  "note": "two actuators, displacement control, target ratio of shear to rotation; bolt bearing and tab yielding"
+ },
+ "notes": [
+  "tab PL6 x 89 x 228, A572 Gr50 (coupons Plate 6: Fy 406, Fu 472 MPa); 6 mm fillet both sides",
+  "bolt line 51 mm from the column face; edges 38 mm; pitch 76 mm; beam end 13 mm from the column face",
+  "tab assumed centred on the beam depth (not dimensioned): first bolt 75.5 mm below the beam top",
+  "beam web coupons Beam 1: Fy 380, Fu 485 MPa; actuators at 400 mm and 3400 mm from the column face"
+ ]
+}

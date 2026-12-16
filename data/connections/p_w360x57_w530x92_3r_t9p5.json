@@ -1,0 +1,65 @@
+{
+ "name": "W360X57 to W530X92, 2x3 3/4\" A325, PL9.5",
+ "source": "parametric connection; factored shear resistance checked to CSA S16 and AISC 360 (shear only)",
+ "girder": {
+  "section": "W530X92",
+  "d": 533,
+  "bf": 209,
+  "tf": 15.6,
+  "tw": 10.2
+ },
+ "beam": {
+  "section": "W360X57",
+  "d": 358,
+  "bf": 172,
+  "tf": 13.1,
+  "tw": 7.9
+ },
+ "tp": 9.5,
+ "n_cols": 2,
+ "n_rows": 3,
+ "x_col1": 149.4,
+ "sh": 76.0,
+ "he": 38.0,
+ "z_b1": 79.0,
+ "sv": 76.0,
+ "ve": 38.0,
+ "gap": 12.0,
+ "beam_offset": 0.0,
+ "d": 19.0,
+ "hole": 21.0,
+ "head_d": 32.3,
+ "threads_in_shear": true,
+ "mat": {
+  "tab": [
+   350.0,
+   450.0
+  ],
+  "beam": [
+   350.0,
+   450.0
+  ],
+  "girder": [
+   350.0,
+   450.0
+  ],
+  "bolt": [
+   660.0,
+   825.0
+  ]
+ },
+ "notes": [
+  "members: CSA G40.21 350W assumed (Fy 350, Fu 450)",
+  "bolt hole d + 2 mm (S16)",
+  "weld D = 8.0 mm, 1 sided (FE: tab tied to the girder web)"
+ ],
+ "weld": {
+  "D": 8.0,
+  "Xu": 490.0
+ },
+ "design": {
+  "R_f_kN": 146.46764347838504,
+  "governing_check": "Bolt Shear",
+  "basis": "factored shear resistance (shear only, no axial force), checked to CSA S16 and AISC 360"
+ }
+}

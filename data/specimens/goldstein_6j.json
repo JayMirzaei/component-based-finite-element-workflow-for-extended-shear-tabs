@@ -1,0 +1,81 @@
+{
+ "name": "Goldstein Apt (2015) specimen 6J: repeat of Hertz configuration 6 with a pseudo-slab restraint of the girder flanges",
+ "source": "Goldstein Apt 2015 McGill MEng, Sections 3.2.5, 3.4.3, 4.3, Tables 4.1-4.3, Fig. 4.5; geometry as Hertz configuration 6",
+ "girder": {
+  "section": "W610x125",
+  "d": 612.0,
+  "bf": 229.0,
+  "tf": 19.6,
+  "tw": 11.9
+ },
+ "beam": {
+  "section": "W310x60",
+  "d": 303.0,
+  "bf": 203.0,
+  "tf": 13.1,
+  "tw": 7.5
+ },
+ "tp": 9.525,
+ "n_cols": 2,
+ "n_rows": 3,
+ "x_col1": 159.15,
+ "sh": 76.2,
+ "he": 38.1,
+ "z_b1": 76.75,
+ "sv": 76.2,
+ "ve": 38.1,
+ "gap": 12.5,
+ "beam_offset": 0.0,
+ "d": 19.05,
+ "hole": 20.6375,
+ "head_d": 31.75,
+ "mat": {
+  "tab": [
+   449.0,
+   543.0
+  ],
+  "beam": [
+   412.0,
+   504.0
+  ],
+  "girder": [
+   387.0,
+   498.0
+  ],
+  "bolt": [
+   660.0,
+   830.0
+  ]
+ },
+ "notes": [
+  "x_col1 = 6.5 in (a, from girder web centreline) - tw/2",
+  "measured (Goldstein Apt Tables 4.2, 4.3): tab PL9.5 6J/9J 449/543 (with grain); W310x60 average 412/504",
+  "girder: no coupon reported for 6J; Hertz configuration 6 mill certificate 387/498 used",
+  "bolts: threads intercepted in the test; modelled full shank (nominal A325 Fy 660, Fu 830)",
+  "tab welded (1/4 in. fillet) to the girder web AND the underside of the top flange (Hertz Fig. B-2 section B-B); tab top flush with the flange underside"
+ ],
+ "bolts": "snug tight, one washer, 13/16 in holes (Hertz App. D)",
+ "test": {
+  "events": [
+   [
+    null,
+    27,
+    "back-of-web gauge yields (girder web)"
+   ],
+   [
+    0.01,
+    140,
+    "tip actuator stopped; loading continued with the main actuator only"
+   ],
+   [
+    null,
+    357,
+    "maximum; all damage in the girder web (punching), tab elastic"
+   ]
+  ],
+  "note": "girder web LVDTs: about 5 mm at the top of the web and up to 12 mm at the level of the tab bottom (Goldstein Apt 4.3)"
+ },
+ "ve_top": 57.15,
+ "weld_sides": 2,
+ "slab": "HSS 203x203x13 on the girder top flange and under the bottom flange, tied by rods to L152x102x19 angles with Teflon in front of the flanges: girder flanges restrained horizontally, vertical movement free"
+}

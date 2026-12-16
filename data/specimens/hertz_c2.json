@@ -1,0 +1,75 @@
+{
+ "support": "column",
+ "column": "W360x196 (W14x132) stub, elastic in the test: modelled rigid",
+ "beam": {
+  "section": "W310x74",
+  "d": 310.0,
+  "bf": 205.0,
+  "tf": 16.3,
+  "tw": 9.4
+ },
+ "tp": 9.525,
+ "n_cols": 2,
+ "n_rows": 3,
+ "sh": 76.2,
+ "he": 38.1,
+ "z_b1": 78.74,
+ "sv": 76.2,
+ "ve": 38.1,
+ "gap": 0.0,
+ "beam_offset": 0.0,
+ "d": 19.05,
+ "hole": 20.6375,
+ "head_d": 31.75,
+ "threads_in_shear": true,
+ "weld_sides": 1,
+ "mat": {
+  "tab": [
+   457.0,
+   525.0
+  ],
+  "beam": [
+   379.0,
+   501.0
+  ],
+  "bolt": [
+   660.0,
+   830.0
+  ]
+ },
+ "bolts": "snug tight, one washer, 13/16 in holes",
+ "name": "Hertz (2014) configuration 2: W310x74 to W360x196 column flange, extended tab a = 8 in, 2x3 3/4in A325",
+ "source": "Hertz 2014 McGill MEng, Fig. A-2, App. D (config 2)",
+ "x_col1": 203.2,
+ "x_beam_end": 165.1,
+ "test": {
+  "events": [
+   [
+    0.014,
+    200,
+    "onset of plate buckling"
+   ],
+   [
+    0.018,
+    229,
+    "onset of combined shear and flexural yielding"
+   ],
+   [
+    0.024,
+    240,
+    "ultimate capacity"
+   ],
+   [
+    0.033,
+    240,
+    "significant weld tearing"
+   ]
+  ],
+  "note": "actuator ratio constant after 0.012 rad; failure PB"
+ },
+ "notes": [
+  "tab PL3/8 x 9 x 12-1/2; 1/4 in fillet both sides to the column flange; beam end 6.5 in from the column face",
+  "first bolt row 3.10 in below the top of the beam",
+  "beam W12x50 mill 379/501 (no coupon)"
+ ]
+}

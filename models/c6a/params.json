@@ -1,0 +1,127 @@
+{
+ "conn": {
+  "name": "Hertz (2014) configuration 6: W310x60 to W610x125, partial-height unstiffened extended tab, 2x3 3/4in A325",
+  "source": "Hertz 2014 McGill MEng, Fig. A-6, Tables 3.1, 4.1, 4.3; Goldstein Apt 2015 specimen 6J (repeat)",
+  "girder": {
+   "section": "W610x125",
+   "d": 612.0,
+   "bf": 229.0,
+   "tf": 19.6,
+   "tw": 11.9
+  },
+  "beam": {
+   "section": "W310x60",
+   "d": 303.0,
+   "bf": 203.0,
+   "tf": 13.1,
+   "tw": 7.5
+  },
+  "tp": 9.525,
+  "n_cols": 2,
+  "n_rows": 3,
+  "x_col1": 159.15,
+  "sh": 76.2,
+  "he": 38.1,
+  "z_b1": 79.75,
+  "sv": 76.2,
+  "ve": 38.1,
+  "gap": 12.5,
+  "beam_offset": 0.0,
+  "d": 19.05,
+  "hole": 20.6375,
+  "head_d": 31.75,
+  "mat": {
+   "tab": [
+    457.0,
+    525.0
+   ],
+   "beam": [
+    414.0,
+    511.0
+   ],
+   "girder": [
+    387.0,
+    498.0
+   ],
+   "bolt": [
+    660.0,
+    830.0
+   ]
+  },
+  "notes": [
+   "tab depth modelled 9.0 in (1.5 + 3 + 3 + 1.5); drawing lists PL3/8 x 9-3/4: top edge distance uncertain",
+   "tab top 3 mm below the girder top flange; not welded to the flange (1-sided weld to the web)",
+   "x_col1 = 6.5 in (a, from girder web centreline) - tw/2",
+   "measured: tab mean of horizontal/vertical coupons (Hertz Table 4.1 text 457/525); beam W310x60 web 414/511",
+   "bolts: threads intercepted in the test; modelled full shank (nominal A325 Fy 660, Fu 830)",
+   "girder: mill certificate 387/498 MPa (Hertz App. D)"
+  ],
+  "bolts": "snug tight, one washer, 13/16 in holes (Hertz App. D)",
+  "test": {
+   "events": [
+    [
+     0.00165,
+     30,
+     "girder web yielding"
+    ],
+    [
+     0.0051,
+     69,
+     "onset of bearing deformation, stiffness decrease"
+    ],
+    [
+     0.007,
+     83,
+     "girder top flange yielding above connection"
+    ],
+    [
+     0.0093,
+     108,
+     "test end (pump malfunction)"
+    ]
+   ],
+   "V_over_theta_kN_per_rad": 11600,
+   "note": "actuator rate ratio constant after 0.004 rad",
+   "repeat_6J": "Goldstein Apt 2015: 140 kN at 0.01 rad; 357 kN max with damage in girder web"
+  }
+ },
+ "params": {
+  "Lg_half": 700.0,
+  "Lb": 900.0,
+  "L_rot": 1500.0,
+  "uz": -30.0,
+  "h_fine": 7.0,
+  "h_mid": 10.0,
+  "h_far": 50.0,
+  "mu": 0.3,
+  "K": 100000.0,
+  "stick": 1000.0,
+  "k_weak": 50.0,
+  "dT": -50.0,
+  "alpha": 1e-05,
+  "head_h": 12.0,
+  "nut_h": 16.0,
+  "inc0": 0.1,
+  "incmax": 0.1,
+  "inc2": 0.005,
+  "incmax2": 0.02
+ },
+ "layout": {
+  "xs": [
+   165.1,
+   241.3
+  ],
+  "zs": [
+   -79.75,
+   -155.95,
+   -232.15
+  ],
+  "tab": {
+   "x0": 5.95,
+   "x1": 279.40000000000003,
+   "z1": -41.65,
+   "z0": -270.25
+  },
+  "x_beam": 127.0
+ }
+}

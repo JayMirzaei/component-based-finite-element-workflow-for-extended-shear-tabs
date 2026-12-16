@@ -1,0 +1,16 @@
+{
+ "first_yield": {
+  "girder web": 22.430915000000002,
+  "tab": 28.565084,
+  "girder top flange": 159.08586,
+  "beam web": 226.19199000000003
+ },
+ "gauges": {
+  "SG15 girder web back face, opposite tab bottom (vertical)": 85.14259000000001
+ },
+ "bolt_fracture": null,
+ "tab_gross_shear_yield": null,
+ "V_end": 364.36171,
+ "theta_end": 0.0384687382687409,
+ "V_max": 364.36171
+}

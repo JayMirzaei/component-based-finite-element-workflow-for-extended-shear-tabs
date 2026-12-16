@@ -1,0 +1,6 @@
+# tested with Python 3.14.4
+gmsh==4.15.2
+numpy==2.5.3
+matplotlib==3.11.2
+# only for src/digitize_tests.py (re-digitizing the test curves from the theses)
+pillow==12.3.0
