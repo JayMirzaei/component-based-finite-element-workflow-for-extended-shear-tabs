@@ -12,7 +12,8 @@ This repository accompanies the paper
 > J. Mirzaei, *An open-source component-based finite element workflow for extended beam-to-girder shear tab
 > connections, benchmarked against design standards and full-scale tests*.
 
-It contains the code, the input data (connection and test specimen files, digitized test curves), the stored
+It contains an installable Python package (`sheartab_cbfem`: the bolt and weld spring laws and the model
+generator), the scripts of the study, the input data (connection and test specimen files, digitized test curves), the stored
 results of every model run, and a static **results explorer**:
 <https://jaymirzaei.github.io/component-based-finite-element-workflow-for-extended-shear-tabs/>
 
@@ -25,18 +26,56 @@ License: MIT (see [LICENSE](LICENSE)).
   ```
   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
   ```
-- CalculiX `ccx` 2.21 for solving. The stored runs used a ccx 2.21 build with the PARDISO solver (about 35 to
-  50 min and 1.3 GB of memory per run with 3 threads); the default SPOOLES build works but is slower. Set
+- CalculiX `ccx` 2.21 for solving. The stored runs used a ccx 2.21 build with the PARDISO solver (about 1 to
+  2.5 h and 1.3 GB of memory per run with 3 threads); the default SPOOLES build works but is slower. Set
   `CCX=/path/to/ccx` to choose the executable. Nothing in `results/`, the explorer or the tables needs the solver.
+
+## Python package
+
+The spring laws and the model generator are packaged as `sheartab_cbfem` so they can be used in other models
+and studies. Install it from a clone of this repository:
+```
+pip install .                    # bolt and weld laws only (needs numpy)
+pip install ".[generator]"       # plus the model generator (adds gmsh)
+pip install -e ".[generator,test]" && python -m pytest     # development install and the tests
+```
+
+| module | content |
+|---|---|
+| `sheartab_cbfem.bolt` | bolt spring law: friction (slip at 0.30 x 10.6 kN), hole clearance and the Crawford-Kulak bearing curve R = R_ult (1 - e^(-0.394 delta))^0.55 (delta in mm); nominal bolt shear; fracture deformation 0.34 in. (8.6 mm) |
+| `sheartab_cbfem.weld` | fillet weld spring law of AISC 360-22 J2.4 (Lesik and Kennedy) along and across the weld, and the split of the weld line into bands |
+| `sheartab_cbfem.gen_springbolt` | model generator: gmsh geometry and mesh, bolt and weld springs, supports, actuator path, CalculiX deck |
+| `sheartab_cbfem.gen_sheartab` | earlier generator with solid bolts and contact; shared geometry layout |
+| `sheartab_cbfem.fem` | gmsh mesh to CalculiX deck helpers (C3D10 parts, surfaces, materials) |
+
+The laws can be used on their own, for example to define bolt or weld springs in another finite element model
+or to plot the curves:
+```python
+from sheartab_cbfem import bolt, weld
+
+R_ult = bolt.ultimate_shear(d=19.0, Fu=825.0)              # N, 19 mm A325 bolt, threads in the shear plane
+F = bolt.force(3.0, R_ult, gap_neg=0.0, gap_pos=2.0)        # N at 3 mm relative displacement
+table = bolt.spring_table(R_ult, gap_neg=0.0, gap_pos=4.0)  # [(force, elongation)] for *SPRING, NONLINEAR
+Rw = weld.strength(theta_deg=90.0, D=8.0, Xu=490.0, L=40.0) # N, nominal transverse strength of 40 mm of weld
+curve = weld.curve(0.0, 8.0, 490.0, 40.0)                   # [(force, deformation)] along the weld
+```
+The generator writes one CalculiX deck from a connection file (format: `data/connections/*.json`) or from a
+stored run; `--set key=value` overrides any model parameter (the dictionary `P` in `gen_springbolt.py`):
+```
+sheartab-generate models/my_run/my_run.inp --conn data/connections/p_w360x57_w460x68_3r_t9p5.json \
+    --set weld_spring=1 --set uC=-32.0 --set uT=-96.0
+sheartab-generate models/c1_rerun/c1_rerun.inp --like c1_wm
+```
+`src/run.sh` (below) does the same and also solves and post-processes; the scripts in `src/` work from a clone
+without installing the package.
 
 ## Layout
 
 | path | content |
 |---|---|
-| `src/gen_springbolt.py` | model generator (CBFEM model of the paper): gmsh geometry and mesh, bolt and weld springs, supports, actuator path, CalculiX deck |
-| `src/gen_sheartab.py` | earlier generator with solid bolts and contact (also provides the shared geometry layout) |
-| `src/fem.py` | gmsh mesh to CalculiX deck helpers (C3D10 parts, surfaces, materials) |
-| `src/weld.py` | fillet weld spring law (AISC 360 J2.4) and weld-line discretization |
+| `sheartab_cbfem/` | the Python package (spring laws and model generator, see above) |
+| `pyproject.toml` | package definition and the `sheartab-generate` command |
+| `src/gen_springbolt.py`, `src/gen_sheartab.py`, `src/fem.py`, `src/weld.py` | wrappers of the package modules, so the scripts and `src/run.sh` work without installing |
 | `src/post_sheartab.py`, `src/frd.py`, `src/datread.py` | post-processing: shear and rotation history, yielding, bolt and weld deformation, girder web deflection, R_FE |
 | `src/path_match.py` | actuator path that makes the FE follow a measured shear-rotation curve, and the fit check |
 | `src/building_path.py` | queue lines for the building loading (simply supported beam) of the parametric study |
@@ -51,7 +90,7 @@ License: MIT (see [LICENSE](LICENSE)).
 | `models/<run>/` | stored results of every run: `params.json` (connection and all model parameters), `<run>_vtheta.csv`, `<run>_summary.json` |
 | `results/table_design_vs_fe.csv` | parametric study table |
 | `docs/` | static results explorer (GitHub Pages) |
-| `tests/` | unit tests of the weld law |
+| `tests/` | tests of the bolt and weld laws (hand values) and a generator smoke test (`python -m pytest`) |
 
 Run names: `c1_*`, `c2_*`, `c6*`, `c9*` Hertz configurations 1, 2, 6 and 9; `j6_*` Goldstein Apt specimen 6J;
 `m1_*`, `m2_*` Marosi Tests 1 and 2; `*_wm*` path-matched to the test; `s*`, `c6a`-`c6e` early solid-bolt runs;
@@ -67,7 +106,7 @@ loading, girder ends fixed), `b15`, `b20`, `b25` (building loading, simply suppo
 .venv/bin/python src/make_figures.py        # -> results/figures/F2_validation.png, F3_parametric.png, F4_web.png
 .venv/bin/python src/plot_parametric.py     # -> results/figures/fig_param_*.png
 .venv/bin/python src/build_explorer.py      # -> docs/explorer_data.js
-.venv/bin/python tests/test_weld.py
+.venv/bin/python -m pytest                  # needs pytest (pip install pytest)
 ```
 
 **One validation run** (Hertz configuration 1, path-matched to the test). Re-run the stored model with every

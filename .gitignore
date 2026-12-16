@@ -35,3 +35,9 @@ results/digitize_*.png
 *~
 .idea/
 .vscode/
+
+# package build output
+build/
+dist/
+*.egg-info/
+.pytest_cache/

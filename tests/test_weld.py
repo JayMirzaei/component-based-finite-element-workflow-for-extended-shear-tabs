@@ -1,13 +1,13 @@
-"""Checks of the fillet weld spring law (src/weld.py) against hand values of AISC 360-22 J2.4.
+"""Checks of the fillet weld spring law (sheartab_cbfem/weld.py) against hand values of AISC 360-22 J2.4.
 
-    .venv/bin/python -m pytest tests   (or: .venv/bin/python tests/test_weld.py)
+    python -m pytest   (or: python tests/test_weld.py)
 """
 import math
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-import weld  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from sheartab_cbfem import weld  # noqa: E402
 
 
 def test_strength_longitudinal_and_transverse():
